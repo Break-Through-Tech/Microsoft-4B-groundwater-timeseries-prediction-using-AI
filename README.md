@@ -1,16 +1,15 @@
-# Groundwater Timeseries Prediction
+# Groundwater Level Time-Series Forecast with AI - Microsoft
 
-> **Microsoft - Break Through Tech AI Studio**
+> **Break Through Tech AI Studio**
 
 ---
 
 ### 👥 **Team Members**
 
-**Example:**
 
 | Name             | GitHub Handle     | Contribution                                                           |
 |------------------|-------------------|------------------------------------------------------------------------|
-| Rutvi Karnik     | @rutvikarnik5     | Standardizing categorical features by performing one-hot encoding                                                                       |
+| Rutvi Karnik     | @rutvikarnik5     | - One-hot encoded categorical features.<br>- Exploratory Visualizations: Correlation Heatmap that guided feature selection.<br>- Built Linear Regression models using sklearn including train-test split, scaling, feature selection, and feature importance analysis.<br>- Built Feed-Forward Neural Networks using Pytorch.                                                                       |
 | Simran Maharajh  | @simran-maharajh  | - Data Cleaning: Removed columns without values and interpolated the rest of the columns with missing values.                                                                       |
 | Johnson K C      | @JOhnsonKC201     | Feature engineering: time, rainfall, and water level history features for both datasets<br>Daily and monthly EDA visualizations<br>LSTM model: one model across all 53 wells, reads 90 days and predicts the next 30 days of water level change<br>Model evaluation framework: every model reported against a persistence baseline, RMSE per forecast day<br>Hyperparameter search and permutation feature importance for the LSTM                                                                        |
 
@@ -18,84 +17,106 @@
 
 ## 🎯 **Project Highlights**
 
-**Example:**
-
-- Developed a machine learning model using `[model type/technique]` to address `[challenge project task]`.
-- Achieved `[key metric or result]`, demonstrating `[value or impact]` for `[host company]`.
-- Generated actionable insights to inform business decisions at `[host company or stakeholders]`.
-- Implemented `[specific methodology]` to address industry constraints or expectations.
+- Developed several machine learning models including linear regression, decision tree, long short-term memory, and feed-forward neural network to predict the 7-day water level for groundwater wells.
+- LSTM achieved lowest RMSE of 0.59, beating persistence by 22%.
+- Generated predictions within 30% of the ground truth to help communities manage water supplies, prevent flooding, and design safer infrastructure.
+- Identified vegetation and precipitation as the most influential environmental factors affecting groundwater elevation.
 
 ---
 
 ## 👩🏽‍💻 **Setup and Installation**
 
-**Provide step-by-step instructions so someone else can run your code and reproduce your results. Depending on your setup, include:**
+To get started, clone the repository to your local machine:
+* `git clone https://github.com/Break-Through-Tech/Microsoft-4B-groundwater-timeseries-prediction-using-AI.git`
+* `cd Microsoft-4B-groundwater-timeseries-prediction-using-AI`
 
-* How to clone the repository
-* How to install dependencies
-* How to set up the environment
-* How to access the dataset(s)
-* How to run the notebook or scripts
+### **Set Up Python Environment**
+Create and activate a Python virtual environment:
+
+**On macOS/Linux:**
+* `python -m venv .venv`
+* `source .venv/bin/activate`
+
+**On Windows:**
+* `python -m venv .venv`
+* `.venv\Scripts\activate`
+
+### **Install Dependencies:**
+Install the required Python dependencies by running:
+* `pip install pandas matplotlib seaborn numpy scikit-learn torch`
+
+### Access the Dataset:
+The datasets used for this project can be found under the `data` folder. For more information on the data, and to access the entire dataset, navigate to this link: https://zenodo.org/records/15149480
+
+### Run Notebooks and Scripts:
+Navigate to the notebooks directory and open the notebooks (e.g., `data_visualization.ipynb`, `feature_engineering.ipynb`) to begin analysis.
 
 ---
 
 ## 🏗️ **Project Overview**
+This project was conducted through the Break Through Tech AI Program as part of AI Studio. From August to December 2026, we collaborated on a Challenge Project presented by Microsoft and concluded the project with a final presentation to company stakeholders, Break Through Tech staff, and fellow peers.
 
-**Describe:**
+The primary objective was to predict the 7-day water level for groundwater wells using time-series data on 53 wells and their characteristic information, with the goal of remaining within 30% of the ground truth. 
 
-- How this project is connected to the Break Through Tech AI Program
-- Your AI Studio host company and the project objective and scope
-- The real-world significance of the problem and the potential impact of your work
+Predicting groundwater elevation helps communities manage water supplies effectively, prevent flooding, and design safer infrastructure.
 
 ---
 
 ## 📊 **Data Exploration**
+We analyzed two data files, but our primary focus was the daily dataset:
+* Daily Dataset: Daily information on 53 wells from 2019-2023
+* Monthly Dataset: Monthly information from 2012-2022
 
-**You might consider describing the following (as applicable):**
+**Key Preprocessing Steps:**
+* Imputed missing values
+* One-hot encoded categorical features (trend direction and soil texture)
+* Created new features including lag features (past groundwater levels), rolling sums, and recharge season flag.
 
-* Dataset Used: https://zenodo.org/records/15149480
-* Data exploration and preprocessing approaches
-* Insights from your Exploratory Data Analysis (EDA)
-* Challenges and assumptions when working with the dataset(s)
+**Key Insights from EDA:**
+* Evapotranspiration, days with snow cover, vegetation, pastures fraction, and cropland fraction were highly correlated with groundwater elevation, signaling their importance in being able to predict water levels.
+![Correlation Heatmap showing feature correlations with groundwater elevation](images/CorrelationHeatmap.png)
 
-**Potential visualizations to include:**
+* Wells have different groundwater elevation baselines, suggesting one model per well over one overall model as a model-building guideline.
+![Groundwater Elevations for All Wells](images/GroundwaterBaselineForWells.png)
 
-* Plots, charts, heatmaps, feature visualizations, sample dataset images
+* Groundwater elevation patterns differ, both across wells and across years for the same well, with no discernible seasonal pattern. Predicting the change in elevation instead of the raw water level would result in more accurate results.
 
 ---
 
 ## 🧠 **Model Development**
+We selected and compared four main models:
+* Linear Regression: assumes a linear relationship in the data, good for initial modeling purposes and feature importance analysis
+  * One model per well → 53 models total 
+  * Keep features with only more than one unique value (predictive usefulness)
+  * Remove lag features due to overfitting
+  * Sequential train-test split: 2023 as test dataset
+  * Scale features using MinMaxScaler() for reliable results
+* Decision Tree:
+* LSTM:
+* Feed-Forward Neural Network: captures non-linearity in the data through hidden layers and activation functions
+  * Hidden Layer 1 (64 neurons)
+  * Hidden Layer 2 (32 neurons)
+  * ReLU activation
+  * Include lag features
 
-**You might consider describing the following (as applicable):**
-
-* Model(s) used (e.g., CNN with transfer learning, regression models)
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
-
+We used RMSE (root mean squared error) as the evaluation metric to compare all models and also calculated a persistence baseline (model that simply predicts yesterday's water level).
 
 ---
 
 ## 📈 **Results & Key Findings**
 
-**You might consider describing the following (as applicable):**
-
-* Performance metrics (e.g., Accuracy, F1 score, RMSE)
-* How your model performed
-* Insights from evaluating model fairness
-
-**Potential visualizations to include:**
-
-* Confusion matrix, precision-recall curve, feature importance plot, prediction distribution, outputs from fairness or explainability tools
+* LSTM outperformed all other models and achieved a lowest RMSE of 0.5933 on the 7-day forecast for well "GROW-18108201772", 22% better than persistence.
+* Vegetation and precipitation were the primary environmental factors driving groundwater elevation.
+* Lag features were particularly useful for LSTM predictions
 
 ---
 
 ## 🚀 **Next Steps**
-
-**You might consider addressing the following (as applicable):**
-
-* What are some of the limitations of your model?
-* What would you do differently with more time/resources?
-* What additional datasets or techniques would you explore?
+Future next steps could include:
+* For LSTM model, drop features with negative permutation importance and retrain
+* Per-well scaling on the target
+* Fine-tune hyperparameters further for both LSTM and FNN
+* Train on the monthly dataset
 
 ---
 
@@ -114,6 +135,6 @@ Cite relevant papers, articles, or resources that supported your project.
 
 ---
 
-## 🙏 **Acknowledgements** (Optional but encouraged)
+## 🙏 **Acknowledgements**
 
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+Special thanks to our Challenge Advisor, Aarti, and our AI Studio Coach, Alexandra, for their support and mentorship! We are grateful to the team at Microsoft, and to the Break Through Tech AI Program, for this opportunity and for providing guidance throughout this project.
