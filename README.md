@@ -91,8 +91,12 @@ We selected and compared four main models:
   * Remove lag features due to overfitting
   * Sequential train-test split: 2023 as test dataset
   * Scale features using MinMaxScaler() for reliable results
-* Decision Tree:
-* LSTM:
+* Decision Tree: flowchart-like model that makes decisions based on a series of questions
+  * One model per well → 53 models total
+* LSTM: type of recurrent neural network that uses memory cells and gates to remember context over long sequences of data
+  * 90 days of history as input, 30 days of forecast as output
+  * One model for all wells
+  * Huber Loss for optimization because of low outlier impact
 * Feed-Forward Neural Network: captures non-linearity in the data through hidden layers and activation functions
   * Hidden Layer 1 (64 neurons)
   * Hidden Layer 2 (32 neurons)
@@ -122,16 +126,13 @@ Future next steps could include:
 
 ## 📝 **License**
 
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type. 
-
-**Example:**
-This project is licensed under the MIT License.
+[Under Review]
 
 ---
 
-## 📄 **References** (Optional but encouraged)
+## 📄 **References**
 
-Cite relevant papers, articles, or resources that supported your project.
+Dataset Paper: https://www.nature.com/articles/s41597-026-06966-1
 
 ---
 
