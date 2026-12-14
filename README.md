@@ -1,6 +1,7 @@
 # Groundwater Level Time-Series Forecast with AI - Microsoft
 
-> **Break Through Tech AI Studio**
+> **Break Through Tech AI Studio**  
+> **Host Company: Microsoft**
 
 ---
 
@@ -9,9 +10,9 @@
 
 | Name             | GitHub Handle     | Contribution                                                           |
 |------------------|-------------------|------------------------------------------------------------------------|
-| Rutvi Karnik     | @rutvikarnik5     | - One-hot encoded categorical features.<br>- Exploratory Visualizations: Correlation Heatmap that guided feature selection.<br>- Built Linear Regression models using sklearn including train-test split, scaling, feature selection, and feature importance analysis.<br>- Built Feed-Forward Neural Networks using Pytorch.                                                                       |
-| Simran Maharajh  | @simran-maharajh  | - Data Cleaning: Removed columns without values and interpolated the rest of the columns with missing values.                                                                       |
-| Johnson K C      | @JOhnsonKC201     | Feature engineering: time, rainfall, and water level history features for both datasets<br>Daily and monthly EDA visualizations<br>LSTM model: one model across all 53 wells, reads 90 days and predicts the next 30 days of water level change<br>Model evaluation framework: every model reported against a persistence baseline, RMSE per forecast day<br>Hyperparameter search and permutation feature importance for the LSTM                                                                        |
+| Rutvi Karnik     | [@rutvikarnik5](https://github.com/rutvikarnik5)     | - One-hot encoded categorical features.<br>- Exploratory Visualizations: Correlation Heatmap that guided feature selection.<br>- Built Linear Regression models using sklearn including train-test split, scaling, feature selection, and feature importance analysis.<br>- Built Feed-Forward Neural Networks using Pytorch.                                                                       |
+| Simran Maharajh  | [@simran-maharajh](https://github.com/simran-maharajh)  | - Data Cleaning: Removed columns without values and interpolated the rest of the columns with missing values.                                                                       |
+| Johnson K C      | [@JOhnsonKC201](https://github.com/JOhnsonKC201)     | Feature engineering: time, rainfall, and water level history features for both datasets<br>Daily and monthly EDA visualizations<br>LSTM model: one model across all 53 wells, reads 90 days and predicts the next 30 days of water level change<br>Model evaluation framework: every model reported against a persistence baseline, RMSE per forecast day<br>Hyperparameter search and permutation feature importance for the LSTM                                                                        |
 
 ---
 
@@ -65,6 +66,8 @@ Predicting groundwater elevation helps communities manage water supplies effecti
 ## 📊 **Data Exploration**
 We analyzed two data files, but our primary focus was the daily dataset:
 * Daily Dataset: Daily information on 53 wells from 2019-2023
+  * 96,000+ rows
+  * 65 variables
 * Monthly Dataset: Monthly information from 2012-2022
 
 **Key Preprocessing Steps:**
@@ -91,19 +94,29 @@ We selected and compared four main models:
   * Remove lag features due to overfitting
   * Sequential train-test split: 2023 as test dataset
   * Scale features using MinMaxScaler() for reliable results
-* Decision Tree: flowchart-like model that makes decisions based on a series of questions
+* Decision Tree: flowchart-like model that makes decisions based on a series of questions, also good for initial modeling and for capturing non-linearity
   * One model per well → 53 models total
-* LSTM: type of recurrent neural network that uses memory cells and gates to remember context over long sequences of data
+* LSTM: type of recurrent neural network that uses memory cells and gates to remember context over long sequences of data. Our preferred model for time-series data.
   * 90 days of history as input, 30 days of forecast as output
   * One model for all wells
   * Huber Loss for optimization because of low outlier impact
-* Feed-Forward Neural Network: captures non-linearity in the data through hidden layers and activation functions
+* Feed-Forward Neural Network: captures non-linearity in the data through hidden layers and activation functions, but cannot remember information over long sequences like LSTM
   * Hidden Layer 1 (64 neurons)
   * Hidden Layer 2 (32 neurons)
   * ReLU activation
   * Include lag features
 
 We used RMSE (root mean squared error) as the evaluation metric to compare all models and also calculated a persistence baseline (model that simply predicts yesterday's water level).
+
+### **Key Functions**
+
+| Function | What It Does                                    | 
+|------------------------------------------------------|-------------------------------------------------------|
+| `pd.get_dummies()` | Converts categorical variables into binary dummy (one-hot encoded) columns     |
+| `df.group('GROW_ID')`  | Groups the data by well, allowing other operations to be performed per well     |
+| `grouped_daily['precip_mm'].transform(lambda x: x.rolling(30, min_periods=1).sum())`  | Calculates the rolling cumulative sum of precipitation over a 30-day window, computed independently for each well group.     |
+| `nn.HuberLoss()`  |  Computes the Huber Loss, useful for LSTM optimization       |
+| `mean_squared_error()`  | Calculates the average squared difference between the predicted groundwater change (or elevation) and the ground truth     |
 
 ---
 
@@ -112,6 +125,20 @@ We used RMSE (root mean squared error) as the evaluation metric to compare all m
 * LSTM outperformed all other models and achieved a lowest RMSE of 0.5933 on the 7-day forecast for well "GROW-18108201772", 22% better than persistence.
 * Vegetation and precipitation were the primary environmental factors driving groundwater elevation.
 * Lag features were particularly useful for LSTM predictions
+
+![Model Comparison Results](ModelComparison7DayForecast.png)
+
+---
+
+## 📝 **Discussion & Reflection**
+
+### What Worked Well
+* Predicting the change in elevation rather than elevation directly resulted in more accurate and trustworthy results
+* A sequential train-test split and scaling only on the training dataset prevented data leakage and allowed us to conduct actual time-series analysis
+
+### What Didn't Work
+* Including lag features in linear regression led to overfitting because lag features exposed data to the model it should not have access to
+* Initally, LSTM could not outperform the persistence baseline which was hard to beat since groundwater elevation does not undergo extreme changes day over day.
 
 ---
 
