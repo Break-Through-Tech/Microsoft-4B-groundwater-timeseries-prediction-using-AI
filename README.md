@@ -126,7 +126,7 @@ We used RMSE (root mean squared error) as the evaluation metric to compare all m
 * Vegetation and precipitation were the primary environmental factors driving groundwater elevation.
 * Lag features were particularly useful for LSTM predictions
 
-![Model Comparison Results](ModelComparison7DayForecast.png)
+![Model Comparison Results](images/ModelComparison7DayForecast.png)
 
 ---
 
